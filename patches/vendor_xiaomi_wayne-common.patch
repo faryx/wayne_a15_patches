@@ -1,0 +1,62 @@
+diff --git a/Android.bp b/Android.bp
+index 6bf20f2..0f28190 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -5,8 +5,7 @@
+ soong_namespace {
+     imports: [
+         "hardware/qcom-caf/sdm660",
+-        "hardware/qcom-caf/wlan",
+-        "vendor/qcom/opensource/display",
++        "hardware/qcom/wlan",
+         "vendor/xiaomi/sdm660-common",
+     ],
+ }
+@@ -734,6 +733,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -749,7 +749,6 @@ cc_prebuilt_library_shared {
+                 "libmmjpeg_interface",
+                 "libui",
+                 "libcamera_metadata",
+-                "libqdMetaData",
+                 "libqservice",
+                 "libbinder",
+                 "libhal_dbg",
+@@ -15617,6 +15616,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -15629,7 +15629,6 @@ cc_prebuilt_library_shared {
+                 "libEGL",
+                 "libGLESv2",
+                 "libhardware",
+-                "libqdMetaData",
+                 "libutils",
+                 "libui",
+                 "libmmcamera_dbg",
+@@ -17378,6 +17377,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -17390,7 +17390,6 @@ cc_prebuilt_library_shared {
+                 "libEGL",
+                 "libGLESv2",
+                 "libhardware",
+-                "libqdMetaData",
+                 "libutils",
+                 "libmmcamera_dbg",
+                 "libmmcamera_imglib",

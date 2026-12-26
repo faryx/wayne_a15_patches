@@ -1,0 +1,165 @@
+diff --git a/Android.bp b/Android.bp
+index 0cbf286..86121ff 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -868,15 +868,15 @@ cc_library_static {
+         "payload_generator/boot_img_filesystem.cc",
+         "payload_generator/bzip.cc",
+         "payload_generator/deflate_utils.cc",
+-        "payload_generator/delta_diff_generator.cc",
+-        "payload_generator/delta_diff_utils.cc",
++        "payload_generator/delta_diff_generator_wayne.cc",
++        "payload_generator/delta_diff_utils_wayne.cc",
+         "payload_generator/ext2_filesystem.cc",
+         "payload_generator/erofs_filesystem.cc",
+         "payload_generator/extent_ranges.cc",
+-        "payload_generator/full_update_generator.cc",
++        "payload_generator/full_update_generator_wayne.cc",
+         "payload_generator/mapfile_filesystem.cc",
+         "payload_generator/merge_sequence_generator.cc",
+-        "payload_generator/payload_file.cc",
++        "payload_generator/payload_file_wayne.cc",
+         "payload_generator/payload_generation_config_android.cc",
+         "payload_generator/payload_generation_config.cc",
+         "payload_generator/payload_properties.cc",
+diff --git a/aosp/binder_service_android.cc b/aosp/binder_service_android.cc
+index 37df9a5..9d49c07 100644
+--- a/aosp/binder_service_android.cc
++++ b/aosp/binder_service_android.cc
+@@ -254,4 +254,11 @@ Status BinderUpdateEngineAndroidService::cleanupSuccessfulUpdate(
+   return Status::ok();
+ }
+ 
++Status BinderUpdateEngineAndroidService::setPerformanceMode(bool enable) {
++  Error error;
++  if (!service_delegate_->SetPerformanceMode(enable, &error))
++    return ErrorPtrToStatus(error);
++  return Status::ok();
++}
++
+ }  // namespace chromeos_update_engine
+diff --git a/aosp/binder_service_android.h b/aosp/binder_service_android.h
+index f1ce6b5..6bd1ee3 100644
+--- a/aosp/binder_service_android.h
++++ b/aosp/binder_service_android.h
+@@ -79,6 +79,7 @@ class BinderUpdateEngineAndroidService : public android::os::BnUpdateEngine,
+       int64_t* return_value) override;
+   android::binder::Status cleanupSuccessfulUpdate(
+       const android::sp<android::os::IUpdateEngineCallback>& callback) override;
++  android::binder::Status setPerformanceMode(bool enable) override;
+ 
+  private:
+   // Remove the passed |callback| from the list of registered callbacks. Called
+diff --git a/aosp/service_delegate_android_interface.h b/aosp/service_delegate_android_interface.h
+index 45c0274..902993c 100644
+--- a/aosp/service_delegate_android_interface.h
++++ b/aosp/service_delegate_android_interface.h
+@@ -130,6 +130,8 @@ class ServiceDelegateAndroidInterface {
+       std::unique_ptr<CleanupSuccessfulUpdateCallbackInterface> callback,
+       Error* error) = 0;
+ 
++  virtual bool SetPerformanceMode(bool enable, Error* error) = 0;
++
+  protected:
+   ServiceDelegateAndroidInterface() = default;
+ };
+diff --git a/aosp/update_attempter_android.cc b/aosp/update_attempter_android.cc
+index 0f6fc5c..8443876 100644
+--- a/aosp/update_attempter_android.cc
++++ b/aosp/update_attempter_android.cc
+@@ -33,6 +33,7 @@
+ #include <brillo/message_loops/message_loop.h>
+ #include <brillo/strings/string_utils.h>
+ #include <log/log_safetynet.h>
++#include <processgroup/processgroup.h>
+ 
+ #include "update_engine/aosp/cleanup_previous_update_action.h"
+ #include "update_engine/common/clock.h"
+@@ -175,6 +176,7 @@ UpdateAttempterAndroid::UpdateAttempterAndroid(
+   metrics_reporter_ = metrics::CreateMetricsReporter(
+       boot_control_->GetDynamicPartitionControl(), &install_plan_);
+   network_selector_ = network::CreateNetworkSelector();
++  SetTaskProfiles(0, {"OtaProfiles"});
+ }
+ 
+ UpdateAttempterAndroid::~UpdateAttempterAndroid() {
+@@ -689,6 +691,23 @@ bool UpdateAttempterAndroid::VerifyPayloadApplicable(
+   return true;
+ }
+ 
++bool UpdateAttempterAndroid::SetPerformanceMode(bool enable,
++                                                Error* error) {
++  LOG(INFO) << (enable ? "Enabling" : "Disabling") << " performance mode.";
++
++  if (performance_mode_ == enable)
++    return true;
++  bool ret;
++  if (enable)
++    ret = SetTaskProfiles(0, {"ProcessCapacityMax", "HighIoPriority", "MaxPerformance"});
++  else
++    ret = SetTaskProfiles(0, {"OtaProfiles"});
++  if (!ret)
++    return LogAndSetGenericError(error, __LINE__, __FILE__, "Could not change profiles");
++  performance_mode_ = enable;
++  return true;
++}
++
+ void UpdateAttempterAndroid::ProcessingDone(const ActionProcessor* processor,
+                                             ErrorCode code) {
+   LOG(INFO) << "Processing Done.";
+diff --git a/aosp/update_attempter_android.h b/aosp/update_attempter_android.h
+index b7851f1..166c6cb 100644
+--- a/aosp/update_attempter_android.h
++++ b/aosp/update_attempter_android.h
+@@ -100,6 +100,8 @@ class UpdateAttempterAndroid
+                                    Error* error) override;
+   bool resetShouldSwitchSlotOnReboot(Error* error) override;
+ 
++  bool SetPerformanceMode(bool enable, Error* error) override;
++
+   // ActionProcessorDelegate methods:
+   void ProcessingDone(const ActionProcessor* processor,
+                       ErrorCode code) override;
+@@ -291,6 +293,8 @@ class UpdateAttempterAndroid
+   metrics_utils::PersistedValue<int64_t> metric_bytes_downloaded_;
+   metrics_utils::PersistedValue<int64_t> metric_total_bytes_downloaded_;
+ 
++  bool performance_mode_ = false;
++
+   DISALLOW_COPY_AND_ASSIGN(UpdateAttempterAndroid);
+ };
+ 
+diff --git a/aosp/update_engine_client_android.cc b/aosp/update_engine_client_android.cc
+index 4f42a59..139c986 100644
+--- a/aosp/update_engine_client_android.cc
++++ b/aosp/update_engine_client_android.cc
+@@ -169,6 +169,7 @@ int UpdateEngineClientAndroid::OnInit() {
+               false,
+               "Wait for previous update to merge. "
+               "Only available after rebooting to new slot.");
++  DEFINE_bool(perf_mode, false, "Enable perf mode.");
+   // Boilerplate init commands.
+   base::CommandLine::Init(argc_, argv_);
+   brillo::FlagHelper::Init(argc_, argv_, "Android Update Engine Client");
+@@ -292,6 +293,10 @@ int UpdateEngineClientAndroid::OnInit() {
+     keep_running = true;
+   }
+ 
++  if (FLAGS_perf_mode) {
++    return ExitWhenIdle(service_->setPerformanceMode(true));
++  }
++
+   if (FLAGS_update) {
+     auto and_headers = ParseHeaders(FLAGS_headers);
+     Status status = service_->applyPayload(
+diff --git a/binder_bindings/android/os/IUpdateEngine.aidl b/binder_bindings/android/os/IUpdateEngine.aidl
+index 4043b1a..061397c 100644
+--- a/binder_bindings/android/os/IUpdateEngine.aidl
++++ b/binder_bindings/android/os/IUpdateEngine.aidl
+@@ -76,4 +76,6 @@ interface IUpdateEngine {
+    * but needs reboot). DEVICE_CORRUPTED for permanent errors.
+    */
+   void cleanupSuccessfulUpdate(IUpdateEngineCallback callback);
++  /** @hide */
++  void setPerformanceMode(in boolean enable);
+ }

@@ -1,0 +1,13 @@
+diff --git a/src/co/aospa/systemui/biometrics/FingerprintInteractiveToAuthProviderImpl.kt b/src/co/aospa/systemui/biometrics/FingerprintInteractiveToAuthProviderImpl.kt
+index 12200e2..4426642 100644
+--- a/src/co/aospa/systemui/biometrics/FingerprintInteractiveToAuthProviderImpl.kt
++++ b/src/co/aospa/systemui/biometrics/FingerprintInteractiveToAuthProviderImpl.kt
+@@ -55,7 +55,7 @@ constructor(
+       }
+       .flowOn(backgroundDispatcher)
+ 
+-  override fun isEnabled(userId: Int): Boolean {
++  private fun isEnabled(userId: Int): Boolean {
+     var value =
+       Settings.Secure.getIntForUser(
+         context.contentResolver,

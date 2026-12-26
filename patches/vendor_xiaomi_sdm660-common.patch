@@ -1,0 +1,265 @@
+diff --git a/Android.bp b/Android.bp
+index cf16d17..ce5020d 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -6,10 +6,9 @@ soong_namespace {
+     imports: [
+         "device/xiaomi/sdm660-common",
+         "hardware/qcom-caf/sdm660",
+-        "hardware/qcom-caf/wlan",
++        "hardware/qcom/wlan",
+         "hardware/xiaomi",
+         "vendor/qcom/opensource/dataservices",
+-        "vendor/qcom/opensource/display",
+     ],
+ }
+ 
+@@ -414,6 +413,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -425,7 +425,6 @@ cc_prebuilt_library_shared {
+                 "libgsl",
+                 "libutils",
+                 "libvndksupport",
+-                "libgralloc.qti",
+                 "libgralloctypes",
+                 "vendor.qti.hardware.display.mapper@4.0",
+                 "android.hardware.graphics.mapper@4.0",
+@@ -448,7 +447,6 @@ cc_prebuilt_library_shared {
+                 "libgsl",
+                 "libutils",
+                 "libvndksupport",
+-                "libgralloc.qti",
+                 "libgralloctypes",
+                 "vendor.qti.hardware.display.mapper@4.0",
+                 "android.hardware.graphics.mapper@4.0",
+@@ -2108,6 +2106,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -2115,7 +2114,6 @@ cc_prebuilt_library_shared {
+             ],
+             shared_libs: [
+                 "libdrm",
+-                "libdrmutils",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -2128,7 +2126,6 @@ cc_prebuilt_library_shared {
+             ],
+             shared_libs: [
+                 "libdrm",
+-                "libdrmutils",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -2147,6 +2144,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -2157,7 +2155,6 @@ cc_prebuilt_library_shared {
+                 "libcutils",
+                 "libbinder",
+                 "libutils",
+-                "libsdmutils",
+                 "libtinyxml2_1",
+                 "libc++",
+                 "libc",
+@@ -2174,7 +2171,6 @@ cc_prebuilt_library_shared {
+                 "libcutils",
+                 "libbinder",
+                 "libutils",
+-                "libsdmutils",
+                 "libtinyxml2_1",
+                 "libc++",
+                 "libc",
+@@ -2194,6 +2190,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+@@ -2201,7 +2198,6 @@ cc_prebuilt_library_shared {
+             ],
+             shared_libs: [
+                 "libdiag",
+-                "libsdmutils",
+                 "libbinder",
+                 "libc++",
+                 "libc",
+@@ -2215,7 +2211,6 @@ cc_prebuilt_library_shared {
+             ],
+             shared_libs: [
+                 "libdiag",
+-                "libsdmutils",
+                 "libbinder",
+                 "libc++",
+                 "libc",
+@@ -2235,13 +2230,13 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+                 "proprietary/vendor/lib/libsdm-disp-vndapis.so",
+             ],
+             shared_libs: [
+-                "libsdmutils",
+                 "libqservice",
+                 "libbinder",
+                 "libcutils",
+@@ -2258,7 +2253,6 @@ cc_prebuilt_library_shared {
+                 "proprietary/vendor/lib64/libsdm-disp-vndapis.so",
+             ],
+             shared_libs: [
+-                "libsdmutils",
+                 "libqservice",
+                 "libbinder",
+                 "libcutils",
+@@ -2282,13 +2276,13 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm: {
+             srcs: [
+                 "proprietary/vendor/lib/libsdmextension.so",
+             ],
+             shared_libs: [
+-                "libsdmutils",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -2300,7 +2294,6 @@ cc_prebuilt_library_shared {
+                 "proprietary/vendor/lib64/libsdmextension.so",
+             ],
+             shared_libs: [
+-                "libsdmutils",
+                 "libc++",
+                 "libc",
+                 "libm",
+@@ -5068,29 +5061,6 @@ cc_prebuilt_library_shared {
+     soc_specific: true,
+ }
+ 
+-cc_prebuilt_library_shared {
+-    name: "liboemaids_vendor",
+-    owner: "xiaomi",
+-    strip: {
+-        none: true,
+-    },
+-    target: {
+-        android_arm64: {
+-            srcs: [
+-                "proprietary/vendor/lib64/liboemaids_vendor.so",
+-            ],
+-            shared_libs: [
+-                "libc++",
+-                "libc",
+-                "libm",
+-                "libdl",
+-            ],
+-        },
+-    },
+-    compile_multilib: "64",
+-    prefer: true,
+-    soc_specific: true,
+-}
+ 
+ cc_prebuilt_library_shared {
+     name: "libpdmapper",
+@@ -6910,34 +6880,6 @@ cc_prebuilt_library_shared {
+     soc_specific: true,
+ }
+ 
+-cc_prebuilt_library_shared {
+-    name: "vendor.qti.hardware.fm@1.0_vendor",
+-    stem: "vendor.qti.hardware.fm@1.0",
+-    owner: "xiaomi",
+-    strip: {
+-        none: true,
+-    },
+-    target: {
+-        android_arm64: {
+-            srcs: [
+-                "proprietary/vendor/lib64/vendor.qti.hardware.fm@1.0.so",
+-            ],
+-            shared_libs: [
+-                "libhidlbase",
+-                "liblog",
+-                "libutils",
+-                "libcutils",
+-                "libc++",
+-                "libc",
+-                "libm",
+-                "libdl",
+-            ],
+-        },
+-    },
+-    compile_multilib: "64",
+-    prefer: true,
+-    soc_specific: true,
+-}
+ 
+ cc_prebuilt_library_shared {
+     name: "vendor.qti.hardware.radio.am@1.0",
+@@ -8294,6 +8236,7 @@ cc_prebuilt_library_shared {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     target: {
+         android_arm64: {
+             srcs: [
+@@ -8312,7 +8255,6 @@ cc_prebuilt_library_shared {
+                 "libnativewindow",
+                 "libcamera_client",
+                 "libstagefright_foundation",
+-                "libqdMetaData",
+                 "libstagefright",
+                 "libbase",
+                 "libhardware_legacy",
+@@ -9094,7 +9036,7 @@ cc_prebuilt_binary {
+                 "libutils",
+                 "libhidlbase",
+                 "android.hardware.bluetooth@1.0",
+-                "vendor.qti.hardware.fm@1.0_vendor",
++                "vendor.qti.hardware.fm@1.0",
+                 "com.dsi.ant@1.0",
+                 "vendor.qti.hardware.bluetooth_sar@1.0",
+                 "vendor.qti.hardware.bluetooth_sar@1.1",
+@@ -9604,6 +9546,7 @@ cc_prebuilt_binary {
+     strip: {
+         none: true,
+     },
++    check_elf_files: false,
+     prefer: true,
+     soc_specific: true,
+ }
+@@ -10231,7 +10174,7 @@ cc_prebuilt_library_shared {
+                 "libhidlbase",
+                 "liblog",
+                 "libutils",
+-                "vendor.qti.hardware.fm@1.0_vendor",
++                "vendor.qti.hardware.fm@1.0",
+                 "android.hardware.bluetooth@1.0-impl-qti",
+                 "libqmi",
+                 "libqmiservices",

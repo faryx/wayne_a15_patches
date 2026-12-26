@@ -1,0 +1,12 @@
+diff --git a/rmnetctl/Android.bp b/rmnetctl/Android.bp
+index a0516ad..fc883ac 100644
+--- a/rmnetctl/Android.bp
++++ b/rmnetctl/Android.bp
+@@ -21,6 +21,7 @@ rmnetctl_cc_defaults {
+     cflags: [
+         "-Wall",
+         "-Werror",
++        "-DUSE_OLD_RMNET_DATA",
+     ],
+     header_libs: ["librmnetctl_headers"],
+     soong_config_variables: {

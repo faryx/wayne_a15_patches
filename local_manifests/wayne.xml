@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Xiaomi Mi 6X (wayne) Android 15 (AOSPA vauxite r16-SIGNED) -->
+  <!-- Device trees pushed directly to faryx/android_device_xiaomi_wayne -->
+  <project name="faryx/android_device_xiaomi_wayne" path="device/xiaomi/wayne" remote="github" revision="aospa-15" />
+  <project name="faryx/android_device_xiaomi_wayne" path="device/xiaomi/sdm660-common" remote="github" revision="aospa-15-common" />
+
+  <!-- Upstream bases (apply patches/ from branch aospa-15-patches on top!) -->
+  <project name="LineageOS/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="0eaf76b31" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne" path="vendor/xiaomi/wayne" remote="github" revision="a6d4417" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne-common" path="vendor/xiaomi/wayne-common" remote="github" revision="7d6fe29" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_sdm660-common" path="vendor/xiaomi/sdm660-common" remote="github" revision="79c18dc" />
+</manifest>

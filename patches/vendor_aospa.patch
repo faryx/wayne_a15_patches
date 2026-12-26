@@ -1,0 +1,91 @@
+diff --git a/interfaces/qcom/btconfigstore/1.0/Android.bp b/interfaces/qcom/btconfigstore/1.0/Android.bp
+index 232ae65..5b70595 100644
+--- a/interfaces/qcom/btconfigstore/1.0/Android.bp
++++ b/interfaces/qcom/btconfigstore/1.0/Android.bp
+@@ -3,7 +3,6 @@
+ hidl_interface {
+     name: "vendor.qti.hardware.btconfigstore@1.0",
+     root: "vendor.qti.hardware",
+-    system_ext_specific: true,
+     srcs: [
+         "types.hal",
+         "IBTConfigStore.hal",
+diff --git a/interfaces/qcom/btconfigstore/2.0/Android.bp b/interfaces/qcom/btconfigstore/2.0/Android.bp
+index a7b1df8..39e7a94 100644
+--- a/interfaces/qcom/btconfigstore/2.0/Android.bp
++++ b/interfaces/qcom/btconfigstore/2.0/Android.bp
+@@ -3,7 +3,6 @@
+ hidl_interface {
+     name: "vendor.qti.hardware.btconfigstore@2.0",
+     root: "vendor.qti.hardware",
+-    system_ext_specific: true,
+     srcs: [
+         "types.hal",
+         "IBTConfigStore.hal",
+diff --git a/sepolicy/vendor/hal_lineage_health_default.te b/sepolicy/vendor/hal_lineage_health_default.te
+index 37138c4..29039f3 100644
+--- a/sepolicy/vendor/hal_lineage_health_default.te
++++ b/sepolicy/vendor/hal_lineage_health_default.te
+@@ -7,7 +7,7 @@ init_daemon_domain(hal_lineage_health_default)
+ binder_call(hal_lineage_health_default, servicemanager);
+ 
+ # Allow LineageHealth HAL to write to battery and usb sysfs node
+-allow hal_lineage_health_default vendor_sysfs_battery_supply:dir search;
+-allow hal_lineage_health_default vendor_sysfs_battery_supply:file rw_file_perms;
+-allow hal_lineage_health_default vendor_sysfs_usb_supply:dir search;
+-allow hal_lineage_health_default vendor_sysfs_usb_supply:file rw_file_perms;
++allow hal_lineage_health_default sysfs_battery_supply:dir search;
++allow hal_lineage_health_default sysfs_battery_supply:file rw_file_perms;
++allow hal_lineage_health_default sysfs_usb_supply:dir search;
++allow hal_lineage_health_default sysfs_usb_supply:file rw_file_perms;
+diff --git a/target/product/aospa-target.mk b/target/product/aospa-target.mk
+index 6dd913b..aca20f8 100644
+--- a/target/product/aospa-target.mk
++++ b/target/product/aospa-target.mk
+@@ -47,9 +47,7 @@ PRODUCT_SYSTEM_PROPERTIES += \
+ # Boot Animation
+ $(call inherit-product, vendor/aospa/bootanimation/bootanimation.mk)
+ 
+-# Camera
+-PRODUCT_PACKAGES += \
+-    GoogleCameraGo
++# Camera (Vanilla: GoogleCameraGo disabled)
+ 
+ # curl
+ PRODUCT_PACKAGES += \
+@@ -95,10 +93,10 @@ PRODUCT_PACKAGES += \
+     vendor.aospa.power-service
+ 
+ # Google - GMS, Pixel, and Mainline Modules
+-$(call inherit-product, vendor/google/gms/config.mk)
+-$(call inherit-product, vendor/google/pixel/config.mk)
++# Vanilla: disabled vendor/google/gms/config.mk
++# Vanilla: disabled vendor/google/pixel/config.mk
+ ifneq ($(TARGET_EXCLUDE_GMODULES), true)
+-$(call inherit-product-if-exists, vendor/google/modules/build/mainline_modules.mk)
++# Vanilla: disabled mainline_modules.mk
+ endif
+ 
+ # HIDL
+@@ -141,15 +139,15 @@ PRODUCT_PACKAGES += \
+     ParanoidThemePicker
+ 
+ # Paranoid Sense
+-PRODUCT_PACKAGES += \
+-    ParanoidSense
++# PRODUCT_PACKAGES += \
++#     ParanoidSense
+ 
+-PRODUCT_COPY_FILES += \
+-    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.biometrics.face.xml
++# PRODUCT_COPY_FILES += \
++#     frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.biometrics.face.xml
+ 
+ # Enable Sense service for 64-bit only
+-PRODUCT_SYSTEM_EXT_PROPERTIES += \
+-    ro.face.sense_service=$(TARGET_SUPPORTS_64_BIT_APPS)
++# PRODUCT_SYSTEM_EXT_PROPERTIES += \
++#     ro.face.sense_service=$(TARGET_SUPPORTS_64_BIT_APPS)
+ 
+ # Permissions
+ PRODUCT_COPY_FILES += \

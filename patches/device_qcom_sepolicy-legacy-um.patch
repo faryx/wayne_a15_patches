@@ -1,0 +1,31 @@
+diff --git a/SEPolicy.mk b/SEPolicy.mk
+index e399db0d..eb537e02 100644
+--- a/SEPolicy.mk
++++ b/SEPolicy.mk
+@@ -52,4 +52,4 @@ ifneq (,$(filter sdm660 msm8937 msm8953 msm8996 msm8998, $(TARGET_BOARD_PLATFORM
+     endif
+ endif
+ 
+--include device/lineage/sepolicy/qcom/sepolicy.mk
++# -include device/lineage/sepolicy/qcom/sepolicy.mk (Lineage-only)
+diff --git a/legacy/vendor/common/genfs_contexts b/legacy/vendor/common/genfs_contexts
+index da2c6745..f67b0511 100755
+--- a/legacy/vendor/common/genfs_contexts
++++ b/legacy/vendor/common/genfs_contexts
+@@ -30,7 +30,6 @@ genfscon proc /debugdriver/driverdump                 u:object_r:proc_wifi_dbg:s
+ genfscon proc /ath_pktlog/cld                         u:object_r:proc_wifi_dbg:s0
+ genfscon proc /asound/card0/state u:object_r:proc_audiod:s0
+ genfscon proc /asound/cards u:object_r:proc_audiod:s0
+-genfscon proc /sys/vm/dirty_ratio  u:object_r:proc_dirty_ratio:s0
+ genfscon sysfs /module/msm_performance/workload_modes u:object_r:sysfs_msm_perf:s0
+ genfscon sysfs /class/devfreq                               u:object_r:sysfs_devfreq:s0
+ genfscon sysfs /devices/soc0                                u:object_r:sysfs_socinfo:s0
+diff --git a/legacy/vendor/common/location.te b/legacy/vendor/common/location.te
+index 70f61561..623be193 100644
+--- a/legacy/vendor/common/location.te
++++ b/legacy/vendor/common/location.te
+@@ -140,4 +140,3 @@ allow location sysfs_soc:dir r_dir_perms;
+ get_prop(location, wifi_hal_prop)
+ 
+ # xtra-daemon control
+-get_prop(location, xtra_control_prop)
