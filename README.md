@@ -2,6 +2,13 @@
 
 Reproducible manifest, ROM/kernel/vendor patches, and camera Gralloc ABI fix for building **AxionOS 2.9 NOESIS (Android 16)** on Xiaomi Mi 6X (`wayne`, `sdm660`, A-only non-dynamic EXT4, SELinux Enforcing, Vanilla).
 
+## Branches
+
+| Branch | Target | Device & Common Trees |
+|---|---|---|
+| **`axion-16`** *(current)* | **AxionOS 2.9 NOESIS (Android 16)** + Camera Gralloc Fix | [`wayne (axion-16)`](https://github.com/faryx/android_device_xiaomi_wayne/tree/axion-16) · [`sdm660-common (axion-16)`](https://github.com/faryx/android_device_xiaomi_sdm660-common/tree/axion-16) |
+| [`main`](https://github.com/faryx/wayne_a15_patches/tree/main) | **AOSPA `vauxite` (Android 15 `r16-SIGNED`)** | [`wayne (aospa-15)`](https://github.com/faryx/android_device_xiaomi_wayne/tree/aospa-15) · [`sdm660-common (aospa-15)`](https://github.com/faryx/android_device_xiaomi_sdm660-common/tree/aospa-15) |
+
 ## Repositories (Branch `axion-16`)
 - Device tree: `https://github.com/faryx/android_device_xiaomi_wayne` (`axion-16`)
 - Common tree: `https://github.com/faryx/android_device_xiaomi_sdm660-common` (`axion-16`)
