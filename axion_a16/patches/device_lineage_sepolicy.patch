@@ -1,0 +1,84 @@
+diff --git a/common/private/adbd.te b/common/private/adbd.te
+index e5ef587..e69de29 100644
+--- a/common/private/adbd.te
++++ b/common/private/adbd.te
+@@ -1,2 +0,0 @@
+-allow adbd adbroot:binder call;
+-allow adbd adbroot_service:service_manager find;
+diff --git a/common/private/adbroot.te b/common/private/adbroot.te
+deleted file mode 100644
+index 828ce90..0000000
+--- a/common/private/adbroot.te
++++ /dev/null
+@@ -1,17 +0,0 @@
+-type adbroot, domain, coredomain;
+-type adbroot_exec, exec_type, file_type, system_file_type;
+-
+-init_daemon_domain(adbroot)
+-
+-binder_use(adbroot)
+-binder_service(adbroot)
+-add_service(adbroot, adbroot_service)
+-
+-allow adbroot package_native_service:service_manager find;
+-binder_call(adbroot, system_server)
+-
+-allow adbroot adbroot_data_file:dir rw_dir_perms;
+-allow adbroot adbroot_data_file:file create_file_perms;
+-
+-set_prop(adbroot, shell_prop)
+-set_prop(adbroot, ctl_adbd_prop)
+diff --git a/common/private/file.te b/common/private/file.te
+index 960a7da..5303ca5 100644
+--- a/common/private/file.te
++++ b/common/private/file.te
+@@ -1,4 +1,3 @@
+ type sdcard_posix, sdcard_type, sdcard_posix_contextmount_type, fs_type, mlstrustedobject;
+-type adbroot_data_file, file_type, data_file_type, core_data_file_type;
+ type sysfs_perdev_minors, fs_type, sysfs_type;
+ type ax_sandbox_vault_file, file_type, data_file_type, core_data_file_type;
+diff --git a/common/private/file_contexts b/common/private/file_contexts
+index a6145bb..d296d4d 100644
+--- a/common/private/file_contexts
++++ b/common/private/file_contexts
+@@ -13,8 +13,6 @@
+ /system/bin/backuptool_postinstall\.sh            u:object_r:postinstall_exec:s0
+ 
+ # ADB Root
+-/(system_ext|system/system_ext)/bin/adb_root      u:object_r:adbroot_exec:s0
+-/data/adbroot(/.*)?        u:object_r:adbroot_data_file:s0
+ 
+ # Bash
+ /(system_ext|system/system_ext)/bin/bash          u:object_r:shell_exec:s0
+diff --git a/common/private/service.te b/common/private/service.te
+index 1aba736..01a2f03 100644
+--- a/common/private/service.te
++++ b/common/private/service.te
+@@ -1,4 +1,3 @@
+-type adbroot_service,                   service_manager_type;
+ type lineage_hardware_service, system_api_service, system_server_service, service_manager_type;
+ type lineage_health_interface_service, system_api_service, system_server_service, service_manager_type;
+ type lineage_globalactions_service, system_api_service, system_server_service, service_manager_type;
+diff --git a/common/private/service_contexts b/common/private/service_contexts
+index fc11d6b..94d688e 100644
+--- a/common/private/service_contexts
++++ b/common/private/service_contexts
+@@ -5,7 +5,6 @@ lineagelivedisplay                        u:object_r:lineage_livedisplay_service
+ lineagetrust                              u:object_r:lineage_trust_service:s0
+ profile                                   u:object_r:lineage_profile_service:s0
+ 
+-adbroot_service                           u:object_r:adbroot_service:s0
+ # AxSandbox
+ ax_sandbox                              u:object_r:ax_sandbox_service:s0
+ 
+diff --git a/common/private/system_server.te b/common/private/system_server.te
+index cc8782f..f65e669 100644
+--- a/common/private/system_server.te
++++ b/common/private/system_server.te
+@@ -1,6 +1,5 @@
+ allow system_server storage_stub_file:dir getattr;
+ 
+-allow system_server adbroot_service:service_manager find;
+ allow system_server sysfs_devices_system_cpu:file write;
+ allow system_server device:dir write;
+ 

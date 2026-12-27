@@ -1,0 +1,43 @@
+diff --git a/build/tasks/build-manifest_xml.mk b/build/tasks/build-manifest_xml.mk
+index 5f54967..7a3f89d 100644
+--- a/build/tasks/build-manifest_xml.mk
++++ b/build/tasks/build-manifest_xml.mk
+@@ -18,7 +18,7 @@ endif
+ 
+ $(INSTALLED_BUILD_MANIFEST_XML_TARGET):
+ 	mkdir -p $(dir $@)
+-	REPO_TRACE=0 python3 .repo/repo/repo manifest -o - -r | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
++	(REPO_TRACE=0 python3 .repo/repo/repo manifest -o - -r || REPO_TRACE=0 python3 .repo/repo/repo manifest -o -) | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
+ 
+ .PHONY: build-manifest.xml
+ build-manifest.xml: $(INSTALLED_BUILD_MANIFEST_XML_TARGET)
+diff --git a/config/common.mk b/config/common.mk
+index 067b017..15da30e 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -242,9 +242,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+     system/bin/procmem
+ endif
+ 
+-# Root
+-PRODUCT_PACKAGES += \
+-    adb_root
++# Root (adb_root disabled for stealth/user integrity)
+ ifneq ($(TARGET_BUILD_VARIANT),user)
+ ifeq ($(WITH_SU),true)
+ PRODUCT_PACKAGES += \
+diff --git a/config/common_mobile.mk b/config/common_mobile.mk
+index c3e0c69..574f210 100644
+--- a/config/common_mobile.mk
++++ b/config/common_mobile.mk
+@@ -46,9 +46,7 @@ endif
+ PRODUCT_PACKAGES += \
+     android.software.credentials.prebuilt.xml
+ 
+-# Legal
+-PRODUCT_PRODUCT_PROPERTIES += \
+-    ro.lineagelegal.url=https://lineageos.org/legal
++# Legal (lineage URL stripped)
+ 
+ # Media
+ PRODUCT_PRODUCT_PROPERTIES += \

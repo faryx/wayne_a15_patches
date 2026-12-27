@@ -1,0 +1,130 @@
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index fa9fccc..b43046c 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1200,11 +1200,13 @@ static void SetSafetyNetProps() {
+         {"ro.vendor.warranty_bit", "0"},
+         {"vendor.boot.vbmeta.device_state", "locked"},
+         {"vendor.boot.verifiedbootstate", "green"},
+-        {"oplusboot.verifiedbootstate", "green"},
+         {"sys.oem_unlock_allowed", "0"}
+     };
+ 
+     for (const auto& [name, value] : props) {
++        if (GetProperty(name, "") == value) {
++            continue;
++        }
+         res = PropertySetNoSocket(name, value, &error);
+         if (res == PROP_SUCCESS) {
+             LOG(INFO) << "Property '" << name << "' set successfully to '" << value << "'";
+@@ -1275,7 +1277,11 @@ void LoadReleaseBuildProperties() {
+             flavor_value.replace(pos, std::string("userdebug").length(), "user");
+         }
+ 
+-        res = PropertySetNoSocket(FLAVOR_PROP, flavor_value, &error);
++        if (flavor_value != GetProperty(FLAVOR_PROP, "")) {
++            res = PropertySetNoSocket(FLAVOR_PROP, flavor_value, &error);
++        } else {
++            res = PROP_SUCCESS;
++        }
+         if (res == PROP_SUCCESS) {
+             LOG(INFO) << "Property '" << FLAVOR_PROP << "' set to '" << flavor_value << "'";
+         } else {
+@@ -1299,7 +1305,7 @@ void LoadReleaseBuildProperties() {
+             }
+         }
+ 
+-        if (!numeric_build.empty()) {
++        if (!numeric_build.empty() && numeric_build != display_id) {
+             res = PropertySetNoSocket(DISPLAY_ID_PROP, numeric_build, &error);
+             if (res == PROP_SUCCESS) {
+                 LOG(INFO) << "Property '" << DISPLAY_ID_PROP << "' set to '" << numeric_build << "'";
+@@ -1397,6 +1403,58 @@ void PropertyLoadBootDefaults() {
+     }
+ 
+     initialize_microdroid_properties(&properties);
++    if (!IsRecoveryMode()) {
++        auto it_fl = properties.find("ro.build.flavor");
++        if (it_fl != properties.end()) {
++            if (it_fl->second.find("lineage_") == 0) {
++                it_fl->second.erase(0, std::string("lineage_").length());
++            }
++            size_t p_ud = it_fl->second.find("userdebug");
++            if (p_ud != std::string::npos) {
++                it_fl->second.replace(p_ud, 9, "user");
++            }
++        }
++        auto it_did = properties.find("ro.build.display.id");
++        if (it_did != properties.end() && !it_did->second.empty()) {
++            std::istringstream iss(it_did->second);
++            std::string tok;
++            while (iss >> tok) {
++                if (tok.find('.') != std::string::npos &&
++                    std::any_of(tok.begin(), tok.end(), ::isdigit)) {
++                    it_did->second = tok;
++                    break;
++                }
++            }
++        }
++        if (SPOOF_SAFETYNET) {
++            const std::pair<const char*, const char*> pre_props[] = {
++                {"ro.debuggable", "0"},
++                {"ro.force.debuggable", "0"},
++                {"ro.adb.secure", "1"},
++                {"ro.secure", "1"},
++                {"ro.bootimage.build.type", "user"},
++                {"ro.build.type", "user"},
++                {"ro.build.keys", "release-keys"},
++                {"ro.build.tags", "release-keys"},
++                {"ro.system.build.tags", "release-keys"},
++                {"ro.product.build.type", "user"},
++                {"ro.system_dlkm.build.type", "user"},
++                {"ro.odm.build.type", "user"},
++                {"ro.system.build.type", "user"},
++                {"ro.system_ext.build.type", "user"},
++                {"ro.vendor.build.type", "user"},
++                {"ro.vendor_dlkm.build.type", "user"},
++                {"ro.warranty_bit", "0"},
++                {"ro.vendor.boot.warranty_bit", "0"},
++                {"ro.vendor.warranty_bit", "0"},
++                {"vendor.boot.vbmeta.device_state", "locked"},
++                {"vendor.boot.verifiedbootstate", "green"},
++            };
++            for (const auto& [k, v] : pre_props) {
++                properties[k] = v;
++            }
++        }
++    }
+     for (const auto& [name, value] : properties) {
+         std::string error;
+         if (PropertySetNoSocket(name, value, &error) != PROP_SUCCESS) {
+@@ -1533,7 +1591,7 @@ static void ExportKernelBootProps() {
+         { "ro.boot.serialno",   "ro.serialno",   UNSET, },
+         { "ro.boot.mode",       "ro.bootmode",   "unknown", },
+         { "ro.boot.baseband",   "ro.baseband",   "unknown", },
+-        { "ro.boot.bootloader", "ro.bootloader", "unknown", },
++        { "ro.boot.bootloader", "ro.bootloader", "wayne-12.0.3.0", },
+         { "ro.boot.hardware",   "ro.hardware",   "unknown", },
+         { "ro.boot.revision",   "ro.revision",   "0", },
+             // clang-format on
+@@ -1575,7 +1633,19 @@ constexpr auto ANDROIDBOOT_PREFIX = "androidboot."sv;
+ static void ProcessKernelCmdline() {
+     android::fs_mgr::ImportKernelCmdline([&](const std::string& key, const std::string& value) {
+         if (StartsWith(key, ANDROIDBOOT_PREFIX)) {
+-            InitPropertySet("ro.boot." + key.substr(ANDROIDBOOT_PREFIX.size()), value);
++            std::string name = "ro.boot." + key.substr(ANDROIDBOOT_PREFIX.size());
++            std::string val = value;
++            if (SPOOF_SAFETYNET && !IsRecoveryMode()) {
++                if (name == "ro.boot.verifiedbootstate") val = "green";
++                else if (name == "ro.boot.veritymode") val = "enforcing";
++                else if (name == "ro.boot.flash.locked") val = "1";
++                else if (name == "ro.boot.vbmeta.device_state") val = "locked";
++                else if (name == "ro.boot.vbmeta.hash_alg") val = "sha256";
++                else if (name == "ro.boot.vbmeta.avb_version") val = "1.0";
++                else if (name == "ro.boot.vbmeta.invalidate_on_error") val = "yes";
++                else if (name == "ro.boot.warranty_bit") val = "0";
++            }
++            InitPropertySet(name, val);
+         }
+     });
+ }

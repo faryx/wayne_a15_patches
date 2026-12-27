@@ -1,0 +1,58 @@
+diff --git a/config/board/sepolicy.mk b/config/board/sepolicy.mk
+index f2628a4..1a31c6c 100644
+--- a/config/board/sepolicy.mk
++++ b/config/board/sepolicy.mk
+@@ -3,6 +3,10 @@ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/axion/common/sepolicy/public
+ ifeq ($(BOARD_USES_QCOM_HARDWARE),true)
+ BOARD_VENDOR_SEPOLICY_DIRS += device/axion/common/sepolicy/vendor/qcom
+ 
++ifneq (,$(filter device/qcom/sepolicy_vndr/%, $(BOARD_VENDOR_SEPOLICY_DIRS)))
++BOARD_SEPOLICY_M4DEFS += HAS_VENDOR_SYSFS_TYPES=true
++endif
++
+ ifneq (,$(filter device/qcom/sepolicy_vndr/legacy-um/generic/vendor/common, $(BOARD_VENDOR_SEPOLICY_DIRS)))
+ BOARD_SEPOLICY_M4DEFS += HAS_KGSL_MAX_GPUCLK=true
+ endif
+diff --git a/sepolicy/vendor/qcom/ax_diagnostics.te b/sepolicy/vendor/qcom/ax_diagnostics.te
+index cf56655..546ced0 100644
+--- a/sepolicy/vendor/qcom/ax_diagnostics.te
++++ b/sepolicy/vendor/qcom/ax_diagnostics.te
+@@ -1,4 +1,5 @@
+ # vendor sysfs access for device-specific hwmon/power/gpu nodes
++ifdef(`HAS_VENDOR_SYSFS_TYPES', `
+ allow ax_diagnostics vendor_sysfs_battery_supply:dir r_dir_perms;
+ allow ax_diagnostics vendor_sysfs_battery_supply:file r_file_perms;
+ allow ax_diagnostics vendor_sysfs_devfreq:dir r_dir_perms;
+@@ -8,6 +9,7 @@ allow ax_diagnostics vendor_sysfs_graphics:file r_file_perms;
+ allow ax_diagnostics vendor_sysfs_kgsl:dir r_dir_perms;
+ allow ax_diagnostics vendor_sysfs_kgsl:file r_file_perms;
+ allow ax_diagnostics vendor_sysfs_kgsl:lnk_file read;
++')
+ allow ax_diagnostics vendor_sysfs_kgsl_gpuclk:file r_file_perms;
+ 
+ allow ax_diagnostics sysfs_battery_supply:dir r_dir_perms;
+diff --git a/sepolicy/vendor/qcom/ax_kernel_manager.te b/sepolicy/vendor/qcom/ax_kernel_manager.te
+index 22bfd42..9679650 100644
+--- a/sepolicy/vendor/qcom/ax_kernel_manager.te
++++ b/sepolicy/vendor/qcom/ax_kernel_manager.te
+@@ -1,6 +1,8 @@
++ifdef(`HAS_VENDOR_SYSFS_TYPES', `
+ allow system_server vendor_sysfs_kgsl:dir { getattr search open read };
+ allow system_server vendor_sysfs_kgsl:file rw_file_perms;
+ allow system_server vendor_sysfs_kgsl:lnk_file rw_file_perms;
++')
+ 
+ allow system_server sysfs_kgsl:dir { getattr search open read };
+ allow system_server sysfs_kgsl:file rw_file_perms;
+@@ -14,9 +16,11 @@ allow system_server vendor_sysfs_kgsl_max_gpuclk:file rw_file_perms;
+ allow system_server vendor_sysfs_kgsl_max_gpuclk:lnk_file rw_file_perms;
+ ')
+ 
++ifdef(`HAS_VENDOR_SYSFS_TYPES', `
+ allow system_server vendor_sysfs_devfreq:dir { getattr search open read };
+ allow system_server vendor_sysfs_devfreq:file rw_file_perms;
+ allow system_server vendor_sysfs_devfreq:lnk_file rw_file_perms;
++')
+ 
+ allow system_server sysfs_devfreq:dir { getattr search open read };
+ allow system_server sysfs_devfreq:file rw_file_perms;
