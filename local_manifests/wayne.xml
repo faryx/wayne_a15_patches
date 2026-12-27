@@ -8,8 +8,8 @@
   <project name="LineageOS/android_hardware_xiaomi" path="hardware/xiaomi" remote="github" revision="lineage-23.2" />
 
   <!-- Kernel & Vendor bases (apply axion_a16/apply_axion_a16.sh after repo sync) -->
-  <project name="LineageOS/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="0eaf76b31" />
-  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne" path="vendor/xiaomi/wayne" remote="github" revision="a6d4417" />
-  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne-common" path="vendor/xiaomi/wayne-common" remote="github" revision="7d6fe29" />
-  <project name="TheMuppets/proprietary_vendor_xiaomi_sdm660-common" path="vendor/xiaomi/sdm660-common" remote="github" revision="79c18dc" />
+  <project name="LineageOS/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="lineage-22.2" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne" path="vendor/xiaomi/wayne" remote="github" revision="lineage-20" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_wayne-common" path="vendor/xiaomi/wayne-common" remote="github" revision="lineage-22.2" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_sdm660-common" path="vendor/xiaomi/sdm660-common" remote="github" revision="lineage-22.2" />
 </manifest>
