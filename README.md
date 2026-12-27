@@ -4,6 +4,13 @@ Clean patches, kernel diff/untracked files, and `local_manifests/wayne.xml` for 
 
 > **Security:** Private signing keys (`.pk8` / `.x509.pem`) are **NOT** included here. Keep them backed up offline in a private, encrypted location.
 
+## Branches
+
+| Branch | Target | Device & Common Trees |
+|---|---|---|
+| [`axion-16`](https://github.com/faryx/wayne_a15_patches/tree/axion-16) | **AxionOS 2.9 NOESIS (Android 16)** + Camera Gralloc Fix | [`wayne (axion-16)`](https://github.com/faryx/android_device_xiaomi_wayne/tree/axion-16) · [`sdm660-common (axion-16)`](https://github.com/faryx/android_device_xiaomi_sdm660-common/tree/axion-16) |
+| **`main`** *(current)* | **AOSPA `vauxite` (Android 15 `r16-SIGNED`)** | [`wayne (aospa-15)`](https://github.com/faryx/android_device_xiaomi_wayne/tree/aospa-15) · [`sdm660-common (aospa-15)`](https://github.com/faryx/android_device_xiaomi_sdm660-common/tree/aospa-15) |
+
 ## Separate Repositories
 - Device tree (`wayne`): `https://github.com/faryx/android_device_xiaomi_wayne` (branch `aospa-15`)
 - Common tree (`sdm660-common`): `https://github.com/faryx/android_device_xiaomi_sdm660-common` (branch `aospa-15`)
