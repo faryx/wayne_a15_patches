@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 cd ~/axionos || exit 1
 export ANDROID_KEY_PATH="$PWD/vendor/lineage-priv/keys"
-export BUILD_NUMBER=20261226
+export BUILD_NUMBER="${BUILD_NUMBER:-20270102}"
 export GOGC=25
 export GOMEMLIMIT=6GiB
 

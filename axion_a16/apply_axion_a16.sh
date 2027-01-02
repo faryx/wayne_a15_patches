@@ -42,9 +42,10 @@ else
     echo "[SKIP] Kernel r16 untracked sources already present in ${KERNEL_DIR}"
 fi
 
-echo "=== 2. Applying AxionOS A16 kernel delta (diagfwd_socket.c, sdm660.dtsi, .scmversion) ==="
+echo "=== 2. Applying AxionOS A16 kernel delta (diagfwd_socket.c, sdm660.dtsi, sdm660-mtp-wayne.dts, .scmversion) ==="
 cp -f "${SCRIPT_DIR}/kernel_delta/diagfwd_socket.c" "${KERNEL_DIR}/drivers/char/diag/diagfwd_socket.c"
 cp -f "${SCRIPT_DIR}/kernel_delta/sdm660.dtsi" "${KERNEL_DIR}/arch/arm64/boot/dts/vendor/qcom/sdm660.dtsi"
+cp -f "${SCRIPT_DIR}/kernel_delta/sdm660-mtp-wayne.dts" "${KERNEL_DIR}/arch/arm64/boot/dts/vendor/qcom/sdm660-mtp-wayne.dts"
 cp -f "${SCRIPT_DIR}/kernel_delta/dot_scmversion" "${KERNEL_DIR}/.scmversion"
 
 echo "=== 3. Applying vendor overrides (Android.bp / vendor makefiles) ==="
